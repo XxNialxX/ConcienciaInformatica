@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Alerta Crítica</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Consolas, monospace;
+    overflow: hidden;
+}
+
+/* PANTALLA ALERTA */
+#alerta {
+    background: black;
+    color: #00ff00;
+    height: 100vh;
+    padding: 30px;
+}
+
+.linea {
+    margin: 5px 0;
+}
+
+/* Barra de progreso */
+.barra {
+    width: 100%;
+    height: 20px;
+    background: #222;
+    margin-top: 20px;
+}
+
+.progreso {
+    height: 100%;
+    width: 0%;
+    background: red;
+}
+
+/* MENSAJE FINAL */
+#final {
+    display: none;
+    background: #111;
+    color: #00ffcc;
+    height: 100vh;
+    text-align: center;
+    padding: 40px;
+}
+</style>
+
+</head>
+<body>
+
+<div id="alerta">
+    <div id="terminal"></div>
+
+    <div class="barra">
+        <div class="progreso" id="progreso"></div>
+    </div>
+</div>
+
+<div id="final">
+    <h1>🛡️ Esto fue una simulación</h1>
+    <p>
+        Acabas de experimentar una técnica de ingeniería social.<br><br>
+
+        ⚠️ No hagas clic en enlaces desconocidos<br>
+        🔒 Verifica siempre la URL<br>
+        📧 Desconfía de mensajes urgentes<br>
+        🧠 La seguridad depende de ti
+    </p>
+</div>
+
+<!-- SONIDO -->
+<audio id="alarma" loop>
+    <source src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const terminal = document.getElementById("terminal");
+const progreso = document.getElementById("progreso");
+const alarma = document.getElementById("alarma");
+
+const mensajes = [
+    "Iniciando conexión remota...",
+    "Detectando dispositivo...",
+    "Sistema: " + navigator.platform,
+    "Navegador: " + navigator.userAgent,
+    "IP localizada...",
+    "Accediendo a archivos...",
+    "Extrayendo contraseñas...",
+    "Enviando datos al servidor..."
+];
+
+let i = 0;
+let progresoValor = 0;
+
+/* sonido (requiere interacción en algunos navegadores) */
+document.body.addEventListener("click", () => {
+    alarma.play();
+}, { once: true });
+
+function escribirLinea() {
+    if (i < mensajes.length) {
+        let linea = document.createElement("div");
+        linea.classList.add("linea");
+        linea.textContent = "> " + mensajes[i];
+        terminal.appendChild(linea);
+        i++;
+        setTimeout(escribirLinea, 700);
+    }
+}
+
+function avanzarBarra() {
+    let intervalo = setInterval(() => {
+        progresoValor += Math.random() * 10;
+        progreso.style.width = progresoValor + "%";
+
+        if (progresoValor >= 100) {
+            clearInterval(intervalo);
+
+            setTimeout(() => {
+                document.getElementById("alerta").style.display = "none";
+                document.getElementById("final").style.display = "block";
+                alarma.pause();
+            }, 1000);
+        }
+    }, 400);
+}
+
+escribirLinea();
+avanzarBarra();
+</script>
+
+</body>
+</html>
