@@ -19,6 +19,7 @@ body {
     padding: 30px;
 }
 
+/* Terminal */
 .linea {
     margin: 5px 0;
 }
@@ -37,7 +38,33 @@ body {
     background: red;
 }
 
-/* MENSAJE FINAL */
+/* Botón */
+#activarSonido {
+    margin-top: 40px;
+    padding: 20px 40px;
+    font-size: 2em;
+    background-color: red;
+    color: white;
+    border: none;
+    cursor: pointer;
+    animation: parpadeoBoton 1s infinite;
+}
+
+@keyframes parpadeoBoton {
+    0% { background-color: red; }
+    50% { background-color: darkred; }
+    100% { background-color: red; }
+}
+
+/* Contador de borrado */
+#borrado {
+    margin-top: 30px;
+    font-size: 1.5em;
+    color: red;
+    font-weight: bold;
+}
+
+/* Pantalla final */
 #final {
     display: none;
     background: #111;
@@ -56,6 +83,12 @@ body {
 
     <div class="barra">
         <div class="progreso" id="progreso"></div>
+    </div>
+
+    <button id="activarSonido">CERRAR VENTANA</button>
+
+    <div id="borrado">
+        Eliminando archivos: <span id="contadorBorrado">0</span>%
     </div>
 </div>
 
@@ -80,25 +113,23 @@ body {
 const terminal = document.getElementById("terminal");
 const progreso = document.getElementById("progreso");
 const alarma = document.getElementById("alarma");
+const contadorBorrado = document.getElementById("contadorBorrado");
 
+let borrado = 0;
+let progresoValor = 0;
+
+/* Mensajes tipo terminal */
 const mensajes = [
     "Iniciando conexión remota...",
     "Detectando dispositivo...",
     "Sistema: " + navigator.platform,
-    "Navegador: " + navigator.userAgent,
+    "Navegador detectado...",
     "IP localizada...",
     "Accediendo a archivos...",
-    "Extrayendo contraseñas...",
-    "Enviando datos al servidor..."
+    "Preparando extracción de datos..."
 ];
 
 let i = 0;
-let progresoValor = 0;
-
-/* sonido (requiere interacción en algunos navegadores) */
-document.body.addEventListener("click", () => {
-    alarma.play();
-}, { once: true });
 
 function escribirLinea() {
     if (i < mensajes.length) {
@@ -111,23 +142,58 @@ function escribirLinea() {
     }
 }
 
+/* Barra de progreso falsa */
 function avanzarBarra() {
     let intervalo = setInterval(() => {
-        progresoValor += Math.random() * 10;
+        progresoValor += Math.random() * 8;
         progreso.style.width = progresoValor + "%";
 
         if (progresoValor >= 100) {
+            progresoValor = 100;
             clearInterval(intervalo);
 
             setTimeout(() => {
                 document.getElementById("alerta").style.display = "none";
                 document.getElementById("final").style.display = "block";
                 alarma.pause();
-            }, 1000);
+            }, 2000);
         }
     }, 400);
 }
 
+/* Simulación de borrado */
+function simularBorrado() {
+    let intervaloBorrado = setInterval(() => {
+        borrado += Math.random() * 12;
+
+        if (borrado >= 100) {
+            borrado = 100;
+            clearInterval(intervaloBorrado);
+
+            let alertaFinal = document.createElement("div");
+            alertaFinal.textContent = "> ERROR CRÍTICO: SISTEMA COMPROMETIDO";
+            alertaFinal.style.color = "red";
+            terminal.appendChild(alertaFinal);
+        }
+
+        contadorBorrado.textContent = Math.floor(borrado);
+    }, 500);
+}
+
+/* Evento del botón */
+document.getElementById("activarSonido").addEventListener("click", () => {
+    alarma.play();
+
+    let linea = document.createElement("div");
+    linea.textContent = "> Intento de cierre detectado...";
+    terminal.appendChild(linea);
+
+    simularBorrado();
+
+    document.getElementById("activarSonido").disabled = true;
+});
+
+/* Inicialización */
 escribirLinea();
 avanzarBarra();
 </script>
